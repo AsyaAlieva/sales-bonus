@@ -62,11 +62,27 @@ function calculateBonusByProfit(index, total, seller) {
  */
 function analyzeSalesData(data, options) {
     // @TODO: Проверка входных данных
+    if (!options || typeof options !== "object") {
+        throw new Error("Некорректные опции");
+    }
     const { calculateRevenue, calculateBonus } = options; // Сюда передадим функции для расчётов
 
     // @TODO: Проверка наличия опций
     if (typeof calculateRevenue !== "function" || typeof calculateBonus !== "function") {
         throw new Error("Передайте функции calculateRevenue и calculateBonus в options");
+    };
+
+    if (
+        !data ||
+        typeof data !== "object" ||
+        !Array.isArray(data.sellers) ||
+        !Array.isArray(data.products) ||
+        !Array.isArray(data.purchase_records) ||
+        data.sellers.length === 0 ||
+        data.products.length === 0 ||
+        data.purchase_records.length === 0
+    ) {
+        throw new Error("Некорректные или пустые данные");
     };
 
     // @TODO: Подготовка промежуточных данных для сбора статистики
@@ -142,9 +158,3 @@ function analyzeSalesData(data, options) {
         bonus: +seller.bonus.toFixed(2), // Число с двумя знаками после точки, бонус продавца
     }));
 }
-
-
-analyzeSalesData(data, {
-  calculateRevenue: calculateSimpleRevenue,
-  calculateBonus: calculateBonusByProfit,
-});
